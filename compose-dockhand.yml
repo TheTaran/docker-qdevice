@@ -1,6 +1,6 @@
 services:
   qnetd:
-    image: ${QNETD_IMAGE:-ghcr.io/thetaran/docker-qdevice:1.1.0}
+    image: ${QNETD_IMAGE:-ghcr.io/thetaran/docker-qdevice:1.1.1}
     container_name: qnetd
     restart: unless-stopped
     ports:

@@ -74,6 +74,7 @@ if [ "${QNETD_SSH_ENABLED:-false}" = "true" ]; then
     ssh-keygen -q -t ed25519 -N '' -f "${runtime_dir}/ssh_host_ed25519_key"
     /usr/sbin/sshd -f /etc/ssh/sshd_config.qnetd
 
+    # shellcheck disable=SC2016 # The quoted script is evaluated by the unprivileged shell.
     setpriv --reuid=903 --regid=903 --clear-groups /bin/sh -c '
         install -d -m 0750 "$1"
         setfacl -m u:0:--x,d:u::rwx,d:u:0:rw-,d:g::---,d:m::rw-,d:o::--- "$1"

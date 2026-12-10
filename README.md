@@ -102,7 +102,7 @@ For a Dockhand deployment that uses a visible host directory instead of a
 Docker-managed volume, select `compose-dockhand.yml` and set:
 
 ```sh
-QNETD_IMAGE=ghcr.io/thetaran/docker-qdevice:1.1.0
+QNETD_IMAGE=ghcr.io/thetaran/docker-qdevice:1.1.1
 QNETD_PORT=5403
 QNETD_DATA_DIR=/volume2/docker/docker-qdevice
 ```
@@ -120,7 +120,7 @@ during normal operation.
 ```yaml
 services:
   qnetd:
-    image: ghcr.io/thetaran/docker-qdevice:1.1.0
+    image: ghcr.io/thetaran/docker-qdevice:1.1.1
     container_name: qnetd
     restart: unless-stopped
     # user: "0:0"
@@ -214,7 +214,7 @@ On the Docker device, set the following Dockhand stack variables (or an equivale
 environment file):
 
 ```sh
-QNETD_IMAGE=ghcr.io/thetaran/docker-qdevice:1.1.0
+QNETD_IMAGE=ghcr.io/thetaran/docker-qdevice:1.1.1
 QNETD_DATA_DIR=/volume2/docker/docker-qdevice
 QNETD_SSH_BIND_ADDRESS=DeviceIP
 QNETD_SSH_PORT=2222
@@ -280,7 +280,7 @@ redeploying: regular QNetd operation does not need them.
 | `QNETD_UID` | `903` | Runtime user ID used at image build time |
 | `QNETD_GID` | `903` | Runtime group ID used at image build time |
 | `QNETD_PORT` | `5403` | Published host TCP port |
-| `QDEVICE_IMAGE` | `ghcr.io/thetaran/docker-qdevice:1.1.0` | Image used by the production template |
+| `QDEVICE_IMAGE` | `ghcr.io/thetaran/docker-qdevice:1.1.1` | Image used by the production template |
 | `QNETD_SSH_ENABLED` | `false` | Temporarily enables SSH for `pvecm qdevice setup` |
 | `QNETD_SSH_BIND_ADDRESS` | `127.0.0.1` | Docker-device address used for the temporary SSH port |
 | `QNETD_SSH_PORT` | `2222` | Published temporary SSH port |
@@ -297,7 +297,7 @@ services:
 Use the image itself to display the options supported by the compiled release:
 
 ```sh
-docker run --rm ghcr.io/thetaran/docker-qdevice:1.1.0 \
+docker run --rm ghcr.io/thetaran/docker-qdevice:1.1.1 \
   corosync-qnetd -h
 ```
 
