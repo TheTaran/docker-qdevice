@@ -46,6 +46,40 @@ docker compose ps
 
 The QNetd service listens on TCP port `5403` by default.
 
+## Monitoring connected nodes
+
+The image includes the upstream `corosync-qnetd-tool`. On the Docker host,
+display the connected clusters and their nodes with:
+
+```sh
+docker exec qnetd corosync-qnetd-tool -lv
+```
+
+In a Dockhand container terminal, run `corosync-qnetd-tool -lv` directly.
+The container grants its root terminal user access to the QNetd control socket
+without adding Linux capabilities. Socket access also permits administrative
+commands such as shutting down QNetd, so restrict terminal access accordingly.
+Images released before this socket-access change may require selecting user
+`903:903` in the terminal or using `docker exec --user 903:903 qnetd`.
+
+Each `Node ID` entry represents a connected QDevice client. If no clients are
+connected, this command can return successfully without printing anything.
+For the total number of connected clients across all clusters, use:
+
+```sh
+docker exec qnetd corosync-qnetd-tool -s
+```
+
+The `Connected clients` line shows the current count, while `Connected
+clusters` shows the number of clusters with connected clients. If the Compose
+service is named `qnetd`, these commands can also be run with
+`docker compose exec -T qnetd` in place of `docker exec qnetd`.
+
+The container health check verifies that QNetd responds; it does not check
+whether the expected number of clients is connected. For availability
+monitoring, compare `Connected clients` with the expected count and check
+cluster quorum separately on a Proxmox node with `pvecm status`.
+
 ## Production Deployment
 
 Use a released GHCR image rather than building on the production host:
@@ -68,7 +102,7 @@ For a Dockhand deployment that uses a visible host directory instead of a
 Docker-managed volume, select `compose-dockhand.yml` and set:
 
 ```sh
-QNETD_IMAGE=ghcr.io/thetaran/docker-qdevice:1.0.0
+QNETD_IMAGE=ghcr.io/thetaran/docker-qdevice:1.1.0
 QNETD_PORT=5403
 QNETD_DATA_DIR=/volume2/docker/docker-qdevice
 ```
@@ -86,7 +120,7 @@ during normal operation.
 ```yaml
 services:
   qnetd:
-    image: ghcr.io/thetaran/docker-qdevice:1.0.0
+    image: ghcr.io/thetaran/docker-qdevice:1.1.0
     container_name: qnetd
     restart: unless-stopped
     # user: "0:0"
@@ -180,7 +214,7 @@ On the Docker device, set the following Dockhand stack variables (or an equivale
 environment file):
 
 ```sh
-QNETD_IMAGE=ghcr.io/thetaran/docker-qdevice:1.0.0
+QNETD_IMAGE=ghcr.io/thetaran/docker-qdevice:1.1.0
 QNETD_DATA_DIR=/volume2/docker/docker-qdevice
 QNETD_SSH_BIND_ADDRESS=DeviceIP
 QNETD_SSH_PORT=2222
@@ -246,7 +280,7 @@ redeploying: regular QNetd operation does not need them.
 | `QNETD_UID` | `903` | Runtime user ID used at image build time |
 | `QNETD_GID` | `903` | Runtime group ID used at image build time |
 | `QNETD_PORT` | `5403` | Published host TCP port |
-| `QDEVICE_IMAGE` | `ghcr.io/thetaran/docker-qdevice:1.0.0` | Image used by the production template |
+| `QDEVICE_IMAGE` | `ghcr.io/thetaran/docker-qdevice:1.1.0` | Image used by the production template |
 | `QNETD_SSH_ENABLED` | `false` | Temporarily enables SSH for `pvecm qdevice setup` |
 | `QNETD_SSH_BIND_ADDRESS` | `127.0.0.1` | Docker-device address used for the temporary SSH port |
 | `QNETD_SSH_PORT` | `2222` | Published temporary SSH port |
@@ -263,7 +297,7 @@ services:
 Use the image itself to display the options supported by the compiled release:
 
 ```sh
-docker run --rm ghcr.io/thetaran/docker-qdevice:1.0.0 \
+docker run --rm ghcr.io/thetaran/docker-qdevice:1.1.0 \
   corosync-qnetd -h
 ```
 

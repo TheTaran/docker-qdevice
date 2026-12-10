@@ -30,6 +30,13 @@ initialize_certificate_database() {
     fi
 }
 
+configure_runtime_access() {
+    install -d -m 0750 "${runtime_dir}"
+    # Grant root access to the IPC socket even when all capabilities are dropped.
+    # The default ACL is inherited by the socket when QNetd creates it.
+    setfacl -m u:0:--x,d:u::rwx,d:u:0:rw-,d:g::---,d:m::rw-,d:o::--- "${runtime_dir}"
+}
+
 if [ "${QNETD_SSH_ENABLED:-false}" = "true" ]; then
     if [ "$(id -u)" -ne 0 ]; then
         echo "error: SSH setup mode requires the container to run as root" >&2
@@ -67,6 +74,11 @@ if [ "${QNETD_SSH_ENABLED:-false}" = "true" ]; then
     ssh-keygen -q -t ed25519 -N '' -f "${runtime_dir}/ssh_host_ed25519_key"
     /usr/sbin/sshd -f /etc/ssh/sshd_config.qnetd
 
+    setpriv --reuid=903 --regid=903 --clear-groups /bin/sh -c '
+        install -d -m 0750 "$1"
+        setfacl -m u:0:--x,d:u::rwx,d:u:0:rw-,d:g::---,d:m::rw-,d:o::--- "$1"
+    ' sh "${runtime_dir}"
+
     ssh_host="${QNETD_SSH_HOST:-NAS_IP}"
     ssh_port="${QNETD_SSH_PORT:-2222}"
     cat >&2 <<EOF
@@ -89,8 +101,9 @@ After pvecm status shows the Qdevice flag, set QNETD_SSH_ENABLED=false,
 set QNETD_READ_ONLY=true, remove QNETD_SSH_PASSWORD, and redeploy this container.
 EOF
 
-    exec setpriv --reuid=903 --regid=903 --clear-groups corosync-qnetd -f "$@"
+    exec setpriv --reuid=903 --regid=903 --clear-groups corosync-qnetd -f -S local_socket_umask=000 "$@"
 fi
 
 initialize_certificate_database "${db_dir}"
-exec corosync-qnetd -f "$@"
+configure_runtime_access
+exec corosync-qnetd -f -S local_socket_umask=000 "$@"

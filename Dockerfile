@@ -45,7 +45,7 @@ LABEL org.opencontainers.image.title="Corosync QNetd" \
 RUN set -eux; \
     apt-get update; \
     apt-get install --no-install-recommends -y \
-        adduser ca-certificates libnspr4 libnss3 libnss3-tools openssh-server procps tini util-linux; \
+        acl adduser ca-certificates libnspr4 libnss3 libnss3-tools openssh-server procps tini util-linux; \
     rm -rf /var/lib/apt/lists/*; \
     addgroup --system --gid "${QNETD_GID}" coroqnetd; \
     adduser --system --uid "${QNETD_UID}" --gid "${QNETD_GID}" \
