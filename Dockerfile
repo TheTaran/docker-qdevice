@@ -1,7 +1,7 @@
 FROM debian:bookworm-slim AS builder
 
 ARG QDEVICE_REPOSITORY=https://github.com/corosync/corosync-qdevice.git
-ARG QDEVICE_REF=v3.0.4
+ARG QDEVICE_REF=v3.0.5
 
 RUN set -eux; \
     apt-get update; \
@@ -33,7 +33,7 @@ RUN set -eux; \
 FROM debian:bookworm-slim
 
 ARG QDEVICE_REPOSITORY=https://github.com/corosync/corosync-qdevice.git
-ARG QDEVICE_REF=v3.0.4
+ARG QDEVICE_REF=v3.0.5
 ARG QNETD_UID=903
 ARG QNETD_GID=903
 

@@ -3,7 +3,7 @@ services:
     build:
       context: .
       args:
-        QDEVICE_REF: ${QDEVICE_REF:-v3.0.4}
+        QDEVICE_REF: ${QDEVICE_REF:-v3.0.5}
         QNETD_UID: ${QNETD_UID:-903}
         QNETD_GID: ${QNETD_GID:-903}
     image: docker-qdevice:development
